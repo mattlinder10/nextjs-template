@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
+import ThemeProvider from "@/contexts/theme-provider";
+import { Toaster } from "sonner";
+// @ts-expect-error: css style is defined and imports properly
+import "@/styles/index.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -23,12 +26,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <ThemeProvider>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased h-screen`}
       >
         {children}
+        <Toaster />
       </body>
-    </html>
+    </ThemeProvider>
   );
 }
