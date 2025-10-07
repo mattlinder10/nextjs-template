@@ -9,6 +9,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   ArrowLeft,
+  DollarSign,
   Key,
   LinkIcon,
   Loader2Icon,
@@ -22,18 +23,22 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/features/auth/config/server";
 import { ReactNode, Suspense } from "react";
-import ProfileUpdateForm from "@/features/profile/components/profile-update-form";
-import ChangePasswordForm from "@/features/profile/components/change-password-form";
-import AccountLinking from "@/features/profile/components/account-linking";
-import AccountDeletion from "@/features/profile/components/account-deletion";
-import SetPasswordButton from "@/features/profile/components/set-password-button";
-import SessionManagement from "@/features/profile/components/session-management";
+import ProfileUpdateForm from "@/features/auth/components/profile/components/profile-update-form";
+import ChangePasswordForm from "@/features/auth/components/profile/components/change-password-form";
+import AccountLinking from "@/features/auth/components/profile/components/account-linking";
+import AccountDeletion from "@/features/auth/components/profile/components/account-deletion";
+import SetPasswordButton from "@/features/auth/components/profile/components/set-password-button";
+import SessionManagement from "@/features/auth/components/profile/components/session-management";
+import SubscriptionManagement from "@/features/auth/components/profile/components/subscription-management";
 
-// TODO: add subscription info
 export default async function ProfilePage() {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const headersList = await headers();
+  const session = await auth.api.getSession({ headers: headersList });
   // Only for type checker, layout will handle redirect before this
-  if (session == null) return redirect("/auth/login");
+  if (session === null) return redirect("/auth/login");
+  const subscriptions = await auth.api.listActiveSubscriptions({
+    headers: headersList,
+  });
 
   return (
     <div className="mx-auto my-6 px-4 max-w-4xl">
@@ -69,7 +74,7 @@ export default async function ProfilePage() {
       </div>
 
       <Tabs className="space-y-2" defaultValue="profile">
-        <TabsList className="grid grid-cols-5 w-full">
+        <TabsList className="grid grid-cols-6 w-full">
           <TabsTrigger value="profile">
             <User />
             <span className="max-sm:hidden">Profile</span>
@@ -85,6 +90,10 @@ export default async function ProfilePage() {
           <TabsTrigger value="accounts">
             <LinkIcon />
             <span className="max-sm:hidden">Accounts</span>
+          </TabsTrigger>
+          <TabsTrigger value="subscriptions">
+            <DollarSign />
+            <span className="max-sm:hidden">Subscriptions</span>
           </TabsTrigger>
           <TabsTrigger value="danger">
             <Trash2 />
@@ -115,6 +124,12 @@ export default async function ProfilePage() {
         <TabsContent value="accounts">
           <LoadingSuspense>
             <LinkedAccountsTab />
+          </LoadingSuspense>
+        </TabsContent>
+
+        <TabsContent value="subscriptions">
+          <LoadingSuspense>
+            <SubscriptionManagement subscriptions={subscriptions} />
           </LoadingSuspense>
         </TabsContent>
 

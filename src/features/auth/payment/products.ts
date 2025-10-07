@@ -1,7 +1,6 @@
 import { StripePlan } from "@better-auth/stripe";
 
-// TODO: change
-export const STRIPE_PLANS = [
+export const SUBSCRIPTIONS = [
   {
     name: "basic",
     priceId: process.env.STRIPE_BASIC_PRICE_ID!,
@@ -18,7 +17,15 @@ export const STRIPE_PLANS = [
   },
 ] as const satisfies StripePlan[];
 
-export const PLAN_TO_PRICE: Record<string, number> = {
+export const SUB_TO_PRICE: Record<
+  (typeof SUBSCRIPTIONS)[number]["name"],
+  number
+> = {
   basic: 19,
   pro: 49,
 };
+
+export const PRODUCTS = [] as const satisfies StripePlan[];
+
+export const PROD_TO_PRICE: Record<(typeof PRODUCTS)[number]["name"], number> =
+  {};

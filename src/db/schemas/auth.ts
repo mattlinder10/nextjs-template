@@ -5,6 +5,7 @@ import {
   boolean,
   integer,
 } from "drizzle-orm/pg-core";
+import { singlePurchase } from "@/features/auth/payment/schema";
 
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
@@ -86,3 +87,5 @@ export const subscription = pgTable("subscription", {
   cancelAtPeriodEnd: boolean("cancel_at_period_end").default(false),
   seats: integer("seats"),
 });
+
+export { singlePurchase };

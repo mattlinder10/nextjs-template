@@ -7,12 +7,9 @@ import { sendEmailVerificationEmail } from "../email/email-verification";
 import { admin as adminPlugin } from "better-auth/plugins/admin";
 import { ac, admin, user } from "../components/permissions";
 import { stripe } from "@better-auth/stripe";
-import Stripe from "stripe";
-import { STRIPE_PLANS } from "../payment";
-
-const stripeClient = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: "2025-08-27.basil",
-});
+import { SUBSCRIPTIONS } from "../payment/products";
+import { stripeClient } from "../payment/stripe";
+import { handleStripeEvents } from "../payment/events";
 
 export const auth = betterAuth({
   appName: "Better Auth Demo",
@@ -45,20 +42,20 @@ export const auth = betterAuth({
     github: {
       clientId: process.env.GITHUB_CLIENT_ID!,
       clientSecret: process.env.GITHUB_CLIENT_SECRET!,
-      mapProfileToUser: (profile) => {
-        return {
-          favoriteNumber: Number(profile.public_repos) || 0,
-        };
-      },
+      // mapProfileToUser: (profile) => {
+      //   return {
+      //     favoriteNumber: Number(profile.public_repos) || 0,
+      //   };
+      // },
     },
     discord: {
       clientId: process.env.DISCORD_CLIENT_ID!,
       clientSecret: process.env.DISCORD_CLIENT_SECRET!,
-      mapProfileToUser: () => {
-        return {
-          favoriteNumber: 0,
-        };
-      },
+      // mapProfileToUser: () => {
+      //   return {
+      //     favoriteNumber: 0,
+      //   };
+      // },
     },
   },
   session: {
@@ -82,8 +79,10 @@ export const auth = betterAuth({
       createCustomerOnSignUp: true,
       subscription: {
         enabled: true,
-        plans: STRIPE_PLANS,
+        plans: SUBSCRIPTIONS,
       },
+      // handle single payments
+      onEvent: handleStripeEvents,
     }),
   ],
   database: drizzleAdapter(db, {

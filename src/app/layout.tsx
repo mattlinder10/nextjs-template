@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import ThemeProvider from "@/contexts/theme-provider";
 import { Toaster } from "sonner";
-// @ts-expect-error: css style is defined and imports properly
 import "@/styles/index.css";
 
 const geistSans = Geist({

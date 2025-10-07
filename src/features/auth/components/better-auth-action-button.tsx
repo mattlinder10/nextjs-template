@@ -16,8 +16,8 @@ export function BetterAuthActionButton({
       {...props}
       action={async () => {
         const res = await action();
-
         if (res.error) {
+          console.error(res.error);
           return { error: true, message: res.error.message || "Action failed" };
         } else {
           return { error: false, message: successMessage };
